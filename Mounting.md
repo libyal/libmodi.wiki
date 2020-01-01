@@ -1,5 +1,5 @@
 # Introduction
-To mount a Mac OS disk image you can use modimount.
+To mount a Mac OS disk image file you can use modimount.
 
 There is support for the following back-ends:
 
@@ -12,12 +12,12 @@ To build modimount see [Building](https://github.com/libyal/libmodi/wiki/Buildin
 # Mounting
 To mount a Mac OS disk image:
 ```
-modimount image.sparseimage /mnt/modiimage/
+modimount image.sparseimage /mnt/fuse
 ```
 
-This will expose a device file that provides the RAW storage media data contained in the Mac OS disk image.
+This will expose a device file that provides the RAW storage media data contained in a Mac OS disk image.
 ```
-/mnt/modiimage/modi1
+/mnt/fuse/modi1
 ```
 
 If you get the error:
@@ -28,7 +28,21 @@ No sub system to mount MODI.
 That means fuse was not detected when building the moditools, check if you have fuse-dev installed and if ./configure is able to detect it.
 The last part of the ./configure output shows you this in an overview.
 
-## Why is /mnt/modiimage/ not accessible as root
+If your operating system supports loop devices, such as Linux, mount can be used
+to mount the device file as a loop device:
+```
+mount -o loop,ro,offset=${OFFSET} /mnt/fuse/modi1 /mnt/file_system
+```
+
+Make sure to define ${OFFSET} to contan the byte offset, relative to the start
+of the device file, of the start of the file system.
+
+On Mac OS hdiutil can be used to mount the device file:
+```
+hdiutil attach -imagekey diskimage-class=CRawDiskImage -nomount /mnt/fuse/modi1
+```
+
+## Why is /mnt/fuse not accessible as root
 By default fuse prevents root access to the mount point when a Mac OS disk image is mounted.
 To enable this functionality first check the fuse documentation.
 
@@ -44,7 +58,7 @@ user_allow_other
 
 Pass "allow_root" to the fuse sub system using the modimount -X option:
 ```
-modimount -X allow_root image.sparseimage /mnt/modiimage/
+modimount -X allow_root image.sparseimage /mnt/fuse
 ```
 
 ## Windows
@@ -55,20 +69,20 @@ modimount image.sparseimage x:
 
 At the moment the modimount keeps a hold on the console.
 
-This will expose a device file that provides the RAW storage media data contained in the Mac OS disk image.
+This will expose a device file that provides the RAW storage media data contained in a Mac OS disk image.
 ```
 X:\MODI1
 ```
 
 # Unmounting
-You can unmount /mnt/modiimage/ using umount:
+You can unmount /mnt/fuse using umount:
 ```
-umount /mnt/modiimage/
+umount /mnt/fuse
 ```
 
 Or fusermount:
 ```
-fusermount -u /mnt/modiimage/
+fusermount -u /mnt/fuse
 ```
 
 ## Windows

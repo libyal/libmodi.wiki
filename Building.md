@@ -34,6 +34,7 @@ libmodi-<version>
 ```
 
 ## Git
+
 **Note that the git repository holds the development version of the source code.**
 
 **If you are not developing it is recommended that you download a source distribution package instead.**
@@ -61,12 +62,21 @@ cd libmodi/
 The source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".
 
 ### Debian/Ubuntu
+
 On Debian based Linux distributions such as Ubuntu install the following packages:
 ```
 sudo apt install git autoconf automake autopoint libtool pkg-config flex bison
 ```
 
+### Fedora
+
+On Fedora based Linux distributions install the following packages:
+```
+sudo dnf install git autoconf automake gettext-devel libtool pkg-config flex byacc
+```
+
 ### macOS
+
 On macOS the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
 Install the following packages:
 ```
@@ -74,6 +84,7 @@ sudo port install git autoconf automake gettext libtool pkgconfig flex byacc
 ```
 
 ### Microsoft Visual Studio
+
 Since Microsoft Visual Studio does not come with a Unix shell or equivalent you'll need to use the Windows PowerShell scripts instead:
 ```
 git clone https://github.com/libyal/libmodi.git
@@ -95,6 +106,7 @@ Also make sure to have the following dependencies including source headers insta
 * flex
 * byacc
 * zlib (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+* bzip2 (required for bzip2 compression support)
 * libcrypto (part of OpenSSL) (optional but recommended, can be disabled by --with-openssl=no)
 
 If you want to be able to use modimount, make sure that:
@@ -144,6 +156,7 @@ Some distributions provide separate packages for static versions of libraries. M
 
 * glibc
 * zlib (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+* bzip2 (required for bzip2 compression support)
 * libcrypto (part of OpenSSL) (optional but recommended, can be disabled by --with-openssl=no)
 * fuse (optional, can be disabled by --with-libfuse=no)
 
@@ -164,7 +177,7 @@ To compile the Python-bindings you'll need the Python development files.
 
 Make sure that on:
 
-* a Linux machine, you have python-dev (Debian-based) or python-devel (RedHat-based) installed.
+* a Linux machine, you have python3-dev (Debian-based) or python3-devel (RedHat-based) installed.
 * a macOS machine, XCode if you're using a different Python source tree see macOS notes below.
 
 Adding --enable-python when running ./configure will enable the Python-bindings to be build.
@@ -188,6 +201,7 @@ If you want to use Cygwin to build libmodi make sure to have the following packa
 * flex
 * byacc
 * zlib-devel (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+* libbz2-devel (required for bzip2 compression support)
 * libssl-devel (optional but recommended, can be disabled by --with-openssl=no)
 
 After following the GNU Compiler Collection (GCC) build instructions you should end up with the following DLL:
@@ -240,6 +254,7 @@ To compile libmodi using MinGW you'll need:
 * flex
 * byacc
 * MinGW build of zlib library and source headers (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+* MinGW build of bzip2 library and source headers (required for bzip2 compression support)
 
 To build use:
 ```
@@ -300,49 +315,6 @@ To install libmodi and tools in the MinGW build tree use:
 sudo make install
 ```
 
-## Using MSYS-MinGW
-MSYS-MinGW provides means to run configure on Windows.
-
-### Installing MSYS-MinGW
-Download mingw-get from http://www.mingw.org/ 
-
-Install mingw-get, you'll only need the command line interface.
-
-More information can be found [here](http://www.mingw.org/wiki/InstallationHOWTOforMinGW).
-
-Start a command prompt and change into the MinGW binaries directory:
-```
-cmd.exe
-cd C:\mingw\bin\
-```
-
-To install the required MinGW and MSYS packages run:
-```
-mingw-get install binutils mingw-runtime w32api libgmp libmpc libiconv pthreads gettext libz gcc-core mingw32-make msys
-```
-
-### Building with MSYS-MinGW
-Start the MSYS shell:
-```
-C:\MinGW\msys\1.0\msys.bat
-```
-
-Make sure the MinGW directory is mounted, otherwise run the following command to mount:
-```
-mkdir /mingw
-mount C:\\MinGW /mingw
-```
-
-**Note: make sure to use the the double \\ and that /mingw has no trailing /**
-
-To build use:
-```
-tar xfv libmodi-experimental-<version>.tar.gz
-cd libmodi-<version>/
-CPPFLAGS=-DWINVER=0x0501 ./configure --prefix=/mingw
-make
-```
-
 ## Using the DLL
 Make sure you use define LIBMODI_DLL_IMPORT before including <libmodi.h>.
 
@@ -376,6 +348,7 @@ You can create distribution package by running: "make dist".
 To compile libmodi using Microsoft Visual Studio you'll need:
 
 * zlib (for DEFLATE compression support)
+* bzip2 (required for bzip2 compression support)
 
 If you want to be able to use modimount you'll need Dokan library see the corresponding section below.
 Otherwise ignore or remove the dokan_dll and modimount Visual Studio project files.
@@ -405,9 +378,11 @@ Get the Dokan from: http://dokan-dev.github.io and install the library and
 driver.
 
 ## Python-bindings
-To compile the pymodi Python-bindings you'll need the Python development files which are part of the Python.org windows installer package.
+
+To compile the pymodi Python-bindings you'll need the Python development files which are part of the Python.org Windows installer package.
 
 The Microsoft Visual Studio files are configured to look in:
+
 ```
 C:\Python2.7\
 ```
@@ -458,6 +433,7 @@ To be able to use the DLL on other systems than the build system you'll also nee
 * the Microsoft Visual C++ Run-Time DLL (part of the Visual C++ Redistributable package)
 libmodi.dll is dependent on:
 * zlib.dll
+* bzip2.dll
 
 These DLLs can be found in the same directory as libmodi.dll.
 
@@ -510,23 +486,25 @@ This will create a subdirectory named vs2010 which contains the Visual Studio
 # Using Debian package tools (DEB)
 
 To build libmodi using the Debian package tools make sure you have the following packages installed:
+
 ```
-sudo apt install build-essential debhelper fakeroot autotools-dev flex bison zlib1g-dev libssl-dev libfuse-dev python-dev python-setuptools python3-dev python3-setuptools
+sudo apt install autotools-dev build-essential debhelper dh-autoreconf dh-python fakeroot pkg-config flex bison zlib1g-dev bzip2-dev libssl-dev libfuse-dev python3-dev python3-setuptools
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
 
 To build the Debian packages change into the source directory and run:
+
 ```
 cp -rf dpkg debian
 dpkg-buildpackage -rfakeroot
 ```
 
 This will create the following files in the parent directory:
+
 ```
 libmodi_<version>-1_<arch>.deb
 libmodi-dev_<version>-1_<arch>.deb
-libmodi-python_<version>-1_<arch>.deb
 libmodi-python3_<version>-1_<arch>.deb
 libmodi-tools_<version>-1_<arch>.deb
 ```
@@ -543,6 +521,7 @@ dpkg-source: error: can't build with source format '3.0 (quilt)': no upstream ta
 ```
 
 This means dpkg-buildpackage cannot find the source distribution package. Make sure it is provided as:
+
 ```
 ../libmodi-<version>.orig.tar.gz
 ```
@@ -550,7 +529,7 @@ This means dpkg-buildpackage cannot find the source distribution package. Make s
 # Using RedHat package tools (RPM)
 To build libmodi using the RedHat package tools make sure you have the following packages installed:
 ```
-dnf install rpm-build flex byacc zlib-devel openssl-devel fuse-devel python-devel python3-devel
+dnf install rpm-build flex byacc zlib-devel bzip2-devel openssl-devel fuse-devel python3-devel
 ```
 
 To build:
@@ -563,7 +542,6 @@ This will create the following files in the rpmbuild directory:
 ```
 ~/rpmbuild/RPMS/<arch>/libmodi-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libmodi-devel-<version>-1.<arch>.rpm
-~/rpmbuild/RPMS/<arch>/libmodi-python-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libmodi-python3-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libmodi-tools-<version>-1.<arch>.rpm
 ~/rpmbuild/SRPMS/libmodi-<version>-1.src.rpm

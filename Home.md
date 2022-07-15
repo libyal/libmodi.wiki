@@ -9,15 +9,21 @@ Supported Mac OS image formats:
 
 * Sparse bundle disk image
 * Sparse disk image
-* Uncompressed Universal Disk Image Format (UDIF) image
+* Universal Disk Image Format (UDIF) image
+  * uncompressed
+  * ADC compressed
+  * bzip2 compressed
+  * LZMA compressed
+  * zlib/DEFLATE compressed
 
 Unsupported Mac OS image formats:
 
-* ADC compressed Universal Disk Image Format (UDIF) image
-* bzip2 compressed Universal Disk Image Format (UDIF) image
-* LZFSE compressed Universal Disk Image Format (UDIF) image
-* zlib/DEFLATE compressed Universal Disk Image Format (UDIF) image
 * encrypted images
+* Disk Copy format(s)
+* New Disk Image Format (NDIF)
+* Universal Disk Image Format (UDIF) image
+  * multi-segment
+  * LZFSE compressed
 
 Work in progress:
 
@@ -28,5 +34,5 @@ For more information see:
 
 * [How to build from source](https://github.com/libyal/libmodi/wiki/Building)
 * [Downloads](https://github.com/libyal/libmodi/releases)
-* [Documentation](https://github.com/libyal/libmodi/tree/master/documentation)
+* [Documentation](https://github.com/libyal/libmodi/tree/main/documentation)
 
